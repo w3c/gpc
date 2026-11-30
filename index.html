@@ -214,6 +214,10 @@
           during or after a top-level navigation, it will not be reflected until the next navigation.
         </p>
         <p>
+          A user agent MUST ensure that the <code>[=Sec-GPC=]</code> header field and <code>navigator.globalPrivacyControl</code> 
+          consistently reflect the cached value.
+        </p>
+        <p>
           A [=top-level browsing context=] has a <dfn><code>gpcAtNavigation</code></dfn> boolean.
           It is initially <code>false</code>.
         </p>
@@ -273,6 +277,12 @@
           HTTP intermediary that has reasons to believe the the person originating a given HTTP
           request has a [=do-not-sell-or-share preference=], MAY insert a <code>[=Sec-GPC=]</code>
           header set to "1".
+        </p>
+        <p>
+          Because <code>[=Sec-GPC=]</code> begins with the <code>Sec-</code> prefix, it is a 
+          forbidden request-header name as defined in [[FETCH]] and, therefore, cannot be 
+          programmatically set or modified by web content via <code>fetch()</code> or 
+          <code>XMLHttpRequest</code>.
         </p>
         <aside class="example" title="Example GPC Request">
           <pre class="hljs http">
@@ -522,6 +532,22 @@
         non-configurable setting. Thus, depending on the implementation, the GPC signal may impose 
         a privacy cost, though, one intended to be justified by the privacy benefit of sending the 
         signal.
+      </p>
+      <p>
+        If the <code>[=Sec-GPC=]</code> header and <code>navigator.globalPrivacyControl</code> do 
+        not reflect the same value—for example, if an extension overrides 
+        <code>navigator.globalPrivacyControl</code> without modifying the HTTP header, or vice 
+        versa—the inconsistency adds to the browser or device fingerprinting surface that can be 
+        used for cross-site identification.
+      </p>
+      <p>
+        While this specification neither defines how GPC behaves in private-browsing mode nor 
+        addresses whether user agents offer per-domain GPC settings, user agents should consider 
+        the privacy trade-offs of such settings. For example, enabling GPC by default only in 
+        private-browsing mode may allow sites to infer that a user is in a private session if the 
+        user does not enable GPC in normal browsing mode. Similarly, per-domain settings create 
+        site-specific states that may allow sites to distinguish users from another and add to the 
+        browser or device fingerprinting surface.
       </p>
     </section>
     <section>
