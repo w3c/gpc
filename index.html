@@ -61,7 +61,7 @@
         shortName: 'gpc',
         group: "wg/privacy",
         github: 'w3c/gpc',
-        xref: ['html', 'webdriver', 'privacy-principles'],
+        xref: ['html', 'webdriver', 'privacy-principles', 'service-workers'],
         localBiblio: {
           'CCPA-AG-FINAL-STATEMENT': {
             title: 'California Attorney General CCPA Final Statement of Reasons',
@@ -209,9 +209,13 @@
       <section>
         <h3>Preference Caching</h3>
         <p>
-          The [=preference=] MUST be cached on each top-level navigation to ensure consistency in communication of
-          the person's request that their data "not be sold or shared." This means that if the [=preference=] changes
-          during or after a top-level navigation, it will not be reflected until the next navigation.
+          In document contexts, the [=preference=] MUST be cached
+          on each top-level navigation
+          to ensure consistency in communication of
+          the person's request that their data "not be sold or shared."
+          This means that if the [=preference=] changes
+          during or after a top-level navigation,
+          it will not be reflected until the next navigation.
         </p>
         <p>
           A [=top-level browsing context=] has a <dfn><code>gpcAtNavigation</code></dfn> boolean.
@@ -220,13 +224,21 @@
         <p>
           The value of [=gpcAtNavigation=] MUST reflect the [=preference=]
           of the person when the [=top-level browsing context=]'s [=navigable/active document=] began loading.
-          It will be <code>true</code> if the person's  [=preference=] was enabled, and <code>false</code> if
+          It will be <code>true</code> if the person's [=preference=] was enabled, and <code>false</code> if
           the person's [=preference=] was disabled or had not been set.
         </p>
         <p>
-          If [=preference=] is changed to be inconsistent with some <code>gpcAtNavigation</code> cached in a
-          [=top-level browsing context=], the user agent SHOULD inform the user of any inconsistent tabs and provide
-          the option to reload them, refreshing the cached <code>gpcAtNavigation</code> to reflect the current [=preference=].
+          If the [=preference=] changes so that it no longer matches the <code>gpcAtNavigation</code> cached in a
+          [=top-level browsing context=], the user agent SHOULD inform the user of the affected tabs and offer
+          to reload them, to refresh the cached <code>gpcAtNavigation</code> to reflect the current [=preference=].
+        </p>
+        <p>
+          In {{ServiceWorker}} contexts,
+          the {{GlobalPrivacyControl/globalPrivacyControl}} property
+          reflects the [=gpcAtNavigation=] of
+          the corresponding [=top-level browsing context=] the worker is bound to.
+          When that [=preference=] changes,
+          the user agent SHOULD restart the worker.
         </p>
       </section>
       <section>
@@ -270,7 +282,7 @@
         <p>
           HTTP intermediaries MUST NOT remove a <code>[=Sec-GPC=]</code> header set to "1", but they
           MAY remove <code>[=Sec-GPC=]</code> headers that contain other values. Additionally, an
-          HTTP intermediary that has reasons to believe the the person originating a given HTTP
+          HTTP intermediary that has reasons to believe the person originating a given HTTP
           request has a [=do-not-sell-or-share preference=], MAY insert a <code>[=Sec-GPC=]</code>
           header set to "1".
         </p>
